@@ -207,7 +207,7 @@ vrrp_sync_group r1 {
 EOF
 cat "/tmp/$NM/keep-r1.conf"
 
-nsenter --net="$R1" -- keepalived -P -p "/tmp/$NM/keep-r1.pid" -r "/tmp/$NM/vrrp-r1.pid" -f "/tmp/$NM/keep-r1.conf" -l -D -n &
+nsenter --net="$R1" -- keepalived -P -B -p "/tmp/$NM/keep-r1.pid" -r "/tmp/$NM/vrrp-r1.pid" -f "/tmp/$NM/keep-r1.conf" -l -D -n &
 echo $! >> "/tmp/$NM/PIDs"
 
 print "$R2: starting up VRRP ..."
@@ -241,7 +241,7 @@ vrrp_sync_group r2 {
 EOF
 cat "/tmp/$NM/keep-r2.conf"
 
-nsenter --net="$R2" -- keepalived -P -p "/tmp/$NM/keep-r2.pid" -r "/tmp/$NM/vrrp-r2.pid" -f "/tmp/$NM/keep-r2.conf" -l -D -n &
+nsenter --net="$R2" -- keepalived -P -B -p "/tmp/$NM/keep-r2.pid" -r "/tmp/$NM/vrrp-r2.pid" -f "/tmp/$NM/keep-r2.conf" -l -D -n &
 echo $! >> "/tmp/$NM/PIDs"
 
 print "Creating OSPF config ..."
