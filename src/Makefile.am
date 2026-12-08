@@ -12,7 +12,7 @@ AM_CPPFLAGS     += -DIOCTL_OK_ON_RAW_SOCKET
 endif
 AM_CFLAGS        = -W -Wall -Wextra -Wno-unused -Wno-unused-parameter
 
-sbin_PROGRAMS    = mrouted mroutectl map-mbone mrinfo mtrace
+sbin_PROGRAMS    = mrouted mroutectl mrinfo mtrace
 mrouted_SOURCES  = main.c common.c cfparse.y config.c 	\
 		   defs.h dvmrp.h			\
 		   igmp.c igmpv2.h igmpv3.h 		\
@@ -28,9 +28,6 @@ mrouted_LDADD    = $(LIBS) $(LIBOBJS)
 
 mroutectl_SOURCES = mroutectl.c common.c defs.h
 mroutectl_LDADD   = $(LIBS) $(LIBOBJS)
-
-map_mbone_SOURCES = mapper.c defs.h igmp.c igmpv2.h inet.c kern.c
-map_mbone_LDADD   = $(LIBS) $(LIBOBJS)
 
 mrinfo_SOURCES    = mrinfo.c defs.h igmp.c igmpv2.h inet.c kern.c
 mrinfo_LDADD      = $(LIBS) $(LIBOBJS)

@@ -44,11 +44,3 @@ Description: Print multicast path from a source to a receiver
  conditions along the path, and then the response is returned to
  the requestor.
 
-Package: map-mbone
-Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: Multicast connection mapper
- map-mbone attempts to display all multicast routers reachable from
- the current multicast router.  Like mrinfo it sends ASK_NEIGHBORS
- IGMP messages to discover available DVMRP, mrouted, routers.
-

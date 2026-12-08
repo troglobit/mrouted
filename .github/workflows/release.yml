@@ -75,8 +75,7 @@ jobs:
       - name: Collect packages ...
         run: |
           mkdir -p artifacts/
-          mv ../mrouted_*.deb ../mrinfo_*.deb ../mtrace_*.deb \
-             ../map-mbone_*.deb artifacts/
+          mv ../mrouted_*.deb ../mrinfo_*.deb ../mtrace_*.deb artifacts/
           # .ddeb on Ubuntu, .deb on Debian
           for deb in ../*-dbgsym_*.ddeb ../*-dbgsym_*.deb; do
               [ -e "$deb" ] && mv "$deb" artifacts/

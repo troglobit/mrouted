@@ -3,7 +3,6 @@
 .debhelper/*
 mrouted/*
 mrinfo/*
-map-mbone/*
 mtrace/*
 tmp/*
 files
