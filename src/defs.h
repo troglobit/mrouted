@@ -310,8 +310,6 @@ extern void		dump_routes(FILE *, int);
 extern void		init_vifs(void);
 extern void		start_vif2(vifi_t);
 extern void		stop_vif(vifi_t);
-extern void		blaster_alloc(struct uvif *);
-extern void		blaster_free(struct uvif *);
 extern void		zero_vif(struct uvif *, int);
 extern void		init_installvif(struct uvif *, vifi_t);
 extern void		init_installvifs(void);

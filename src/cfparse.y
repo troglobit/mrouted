@@ -477,8 +477,7 @@ mod	: THRESHOLD NUMBER
 	}
 	| BLASTER
 	{
-	    v->uv_flags |= VIFF_BLASTER;
-	    blaster_alloc(v);
+	    warn("The blaster setting is no longer supported");
 	}
 	| ALLOW_NONPRUNERS
 	{

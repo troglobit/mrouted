@@ -89,14 +89,6 @@ typedef struct {
     (((sub).lo & (vifmask).lo) == ((prunes).lo & (vifmask).lo & (sub).lo) && \
      ((sub).hi & (vifmask).hi) == ((prunes).hi & (vifmask).hi & (sub).hi))
 
-struct blastinfo {
-    char *	     bi_buf;	    /* Pointer to malloced storage	    */
-    char *	     bi_cur;	    /* The update to process next	    */
-    char *	     bi_end;	    /* The place to put the next update	    */
-    int		     bi_len;	    /* Size of malloced storage		    */
-    int		     bi_timer;	    /* Timer to run process_blaster_report  */
-};
-
 /*
  * User level Virtual Interface structure
  *
@@ -130,19 +122,12 @@ struct uvif {
     int		     uv_leaf_timer;     /* time until vif is considrd leaf   */
     struct phaddr   *uv_addrs;	        /* Additional subnets on this vif    */
     struct vif_filter *uv_filter;       /* Route filters on this vif	     */
-    struct blastinfo uv_blaster;        /* Info about route blasters	     */
     int		     uv_nbrup;	        /* Counter for neighbor up events    */
     int		     uv_icmp_warn;      /* To rate-limit ICMP warnings	     */
     uint32_t	     uv_nroutes;        /* num routes with this vif as parent*/
     struct ip 	    *uv_encap_hdr;      /* Pre-formed header to encap msgs   */
     int		     uv_ifindex;        /* Primarily for Linux systems       */
 };
-
-#define uv_blasterbuf	uv_blaster.bi_buf
-#define	uv_blastercur	uv_blaster.bi_cur
-#define	uv_blasterend	uv_blaster.bi_end
-#define uv_blasterlen	uv_blaster.bi_len
-#define uv_blastertimer	uv_blaster.bi_timer
 
 #define VIFF_KERNEL_FLAGS	(VIFF_TUNNEL|VIFF_SRCRT)
 #define VIFF_DOWN		0x000100	/* kernel state of interface */
@@ -156,7 +141,6 @@ struct uvif {
 #define	VIFF_ALLOW_NONPRUNERS	0x010000	/* ok to peer with nonprunrs */
 #define VIFF_NOFLOOD		0x020000	/* don't flood on this vif   */
 #define	VIFF_NOTRANSIT		0x040000	/* don't transit these vifs  */
-#define	VIFF_BLASTER		0x080000	/* nbr on vif blasts routes  */
 #define	VIFF_FORCE_LEAF		0x100000	/* ignore nbrs on this vif   */
 #define	VIFF_OTUNNEL		0x200000	/* DVMRP msgs "beside" tunnel*/
 #define	VIFF_IGMPV2		0x400000	/* Act as an IGMPv2 Router   */

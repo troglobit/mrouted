@@ -24,13 +24,6 @@ struct newrt {
     int32_t	pad;
 };
 
-struct blaster_hdr {
-    uint32_t	bh_src;
-    uint32_t	bh_dst;
-    uint32_t	bh_level;
-    int32_t	bh_datalen;
-};
-
 /*
  * Exported variables.
  */
@@ -53,9 +46,6 @@ static void create_route             (uint32_t origin, uint32_t mask);
 static void discard_route            (struct rtentry *rt);
 static int  compare_rts              (const void *rt1, const void *rt2);
 static struct rtentry *report_chunk  (int, struct rtentry *, vifi_t, uint32_t, int *);
-static void queue_blaster_report     (vifi_t vifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level);
-static void process_blaster_report   (int id, void *vifip);
-static void process_report           (vifi_t vifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level);
 
 
 /*
@@ -785,135 +775,9 @@ static int compare_rts(const void *rt1, const void *rt2)
 }
 
 /*
- * Queue a route report from a route-blaster.
- * If the timer isn't running to process these reports,
- * start it.
- */
-static void queue_blaster_report(vifi_t vifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
-{
-    struct blaster_hdr *bh;
-    struct uvif *uv;
-    size_t bblen = sizeof(*bh) + ((datalen + 3) & ~3);
-
-    uv = find_uvif(vifi);
-    if ((size_t)(uv->uv_blasterend - uv->uv_blasterbuf) + bblen > (size_t)uv->uv_blasterlen) {
-	int end = uv->uv_blasterend - uv->uv_blasterbuf;
-	int cur = uv->uv_blastercur - uv->uv_blasterbuf;
-
-	uv->uv_blasterlen *= 2;
-	IF_DEBUG(DEBUG_IF)
-	    logit(LOG_DEBUG, 0, "Increasing blasterbuf to %d bytes", uv->uv_blasterlen);
-
-	uv->uv_blasterbuf = realloc(uv->uv_blasterbuf, uv->uv_blasterlen);
-	if (uv->uv_blasterbuf == NULL) {
-	    logit(LOG_WARNING, errno, "Turning off blaster on vif %d", vifi);
-	    uv->uv_blasterlen = 0;
-	    uv->uv_blasterend = uv->uv_blastercur = NULL;
-	    uv->uv_flags &= ~VIFF_BLASTER;
-	    return;
-	}
-	uv->uv_blasterend = uv->uv_blasterbuf + end;
-	uv->uv_blastercur = uv->uv_blasterbuf + cur;
-    }
-    bh = (struct blaster_hdr *)uv->uv_blasterend;
-    bh->bh_src = src;
-    bh->bh_dst = dst;
-    bh->bh_level = level;
-    bh->bh_datalen = datalen;
-    memmove((char *)(bh + 1), p, datalen);
-    uv->uv_blasterend += bblen;
-
-    if (uv->uv_blastertimer == 0) {
-	int *i = malloc(sizeof(int));
-
-	if (!i) {
-	    logit(LOG_ERR, errno, "%s(): Failed allocating memory", __func__);
-	    return;
-	}
-
-	*i = vifi;
-	uv->uv_blastertimer = pev_timer_add(5000000, 0, process_blaster_report, i);
-    }
-}
-
-/*
- * Periodic process; process up to 5 of the routes in the route-blaster
- * queue.  If there are more routes remaining, reschedule myself to run
- * in 1 second.
- */
-static void process_blaster_report(int id, void *vifip)
-{
-    vifi_t vifi = *(int *)vifip;
-    struct blaster_hdr *bh;
-    struct uvif *uv;
-    int i;
-
-    uv = find_uvif(vifi);
-
-    IF_DEBUG(DEBUG_ROUTE) {
-	logit(LOG_DEBUG, 0, "Processing vif %d blasted routes", vifi);
-    }
-
-    for (i = 0; i < 5; i++) {
-	if (uv->uv_blastercur >= uv->uv_blasterend)
-		break;
-
-	bh = (struct blaster_hdr *)uv->uv_blastercur;
-	uv->uv_blastercur += sizeof(*bh) + ((bh->bh_datalen + 3) & ~3);
-
-	process_report(vifi, bh->bh_src, bh->bh_dst, (char *)(bh + 1), bh->bh_datalen, bh->bh_level);
-    }
-
-    if (uv->uv_blastercur >= uv->uv_blasterend) {
-	uv->uv_blastercur = uv->uv_blasterbuf;
-	uv->uv_blasterend = uv->uv_blasterbuf;
-	uv->uv_blastertimer = 0;
-	free(vifip);
-
-	IF_DEBUG(DEBUG_ROUTE) {
-	    logit(LOG_DEBUG, 0, "Finish processing vif %d blaster", vifi);
-	}
-
-	pev_timer_del(id);
-    } else {
-	IF_DEBUG(DEBUG_ROUTE) {
-	    logit(LOG_DEBUG, 0, "More blasted routes to come on vif %d", vifi);
-	}
-
-	pev_timer_set(id, 1000000);
-    }
-}
-
-/*
  * Process an incoming route report message.
- * If the report arrived on a vif marked as a "blaster", then just queue
- * it and return; process_blaster_report() picks it off the queue later
- * and hands it to process_report().
  */
 void accept_report(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
-{
-    struct uvif *uv;
-    vifi_t vifi;
-
-    if ((vifi = find_vif_direct(src, dst)) == NO_VIF) {
-	logit(LOG_INFO, 0, "Ignoring route report from non-neighbor %s",
-	      inet_fmt(src, s1, sizeof(s1)));
-	return;
-    }
-
-    uv = find_uvif(vifi);
-    if (uv->uv_flags & VIFF_BLASTER) {
-	queue_blaster_report(vifi, src, dst, p, datalen, level);
-	return;
-    }
-
-    process_report(vifi, src, dst, p, datalen, level);
-}
-
-/*
- * Process the routes in a report from a neighbor on vif 'vifi'.
- */
-static void process_report(vifi_t vifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
 {
     static struct newrt rt[MAX_NUM_RT]; /* Use heap instead of stack */ /* XXX: fixme */
     struct listaddr *nbr;
@@ -922,7 +786,14 @@ static void process_report(vifi_t vifi, uint32_t src, uint32_t dst, char *p, siz
     uint32_t mask;
     size_t width, i;
     size_t nrt = 0;
+    vifi_t vifi;
     int metric;
+
+    if ((vifi = find_vif_direct(src, dst)) == NO_VIF) {
+	logit(LOG_INFO, 0, "Ignoring route report from non-neighbor %s",
+	      inet_fmt(src, s1, sizeof(s1)));
+	return;
+    }
 
     /*
      * Emulate a stack variable.  We use the heap insted of the stack
@@ -931,10 +802,7 @@ static void process_report(vifi_t vifi, uint32_t src, uint32_t dst, char *p, siz
      */
     memset(rt, 0, MAX_NUM_RT * sizeof(rt[0]));
 
-    /* A blasted report is replayed later, the vif may be gone by then */
     uv = find_uvif(vifi);
-    if (!uv)
-	return;
 
     nbr = update_neighbor(vifi, src, DVMRP_REPORT, NULL, 0, level);
     if (!nbr)

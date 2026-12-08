@@ -202,41 +202,9 @@ void zero_vif(struct uvif *uv, int t)
     uv->uv_acl		= NULL;
     uv->uv_addrs	= NULL;
     uv->uv_filter	= NULL;
-    uv->uv_blasterbuf	= NULL;
-    uv->uv_blastercur	= NULL;
-    uv->uv_blasterend	= NULL;
-    uv->uv_blasterlen	= 0;
-    uv->uv_blastertimer	= 0;
     uv->uv_nbrup	= 0;
     uv->uv_icmp_warn	= 0;
     uv->uv_nroutes	= 0;
-}
-
-void blaster_alloc(struct uvif *uv)
-{
-    if (!uv)
-	return;
-
-    blaster_free(uv);
-
-    uv->uv_blasterlen = 64 * 1024;
-    uv->uv_blasterbuf = calloc(1, uv->uv_blasterlen);
-    if (!uv->uv_blasterbuf) {
-	logit(LOG_ERR, errno, "%s(): Failed allocating memory", __func__);
-	return;
-    }
-
-    uv->uv_blastercur = uv->uv_blasterend = uv->uv_blasterbuf;
-}
-
-void blaster_free(struct uvif *uv)
-{
-    if (uv->uv_blasterbuf)
-	free(uv->uv_blasterbuf);
-    uv->uv_blasterbuf = NULL;
-
-    if (uv->uv_blastertimer)
-	uv->uv_blastertimer = pev_timer_del(uv->uv_blastertimer);
 }
 
 
@@ -755,7 +723,6 @@ void free_uvif(struct uvif *uv)
     }
     uv->uv_addrs = NULL;
 
-    blaster_free(uv);
     free(uv);
 }
 
@@ -2152,7 +2119,6 @@ static struct vnflags {
 	{ VIFF_ALLOW_NONPRUNERS,  0, "allow_nonpruners" },
 	{ VIFF_NOFLOOD,		  0, "noflood" },
 	{ VIFF_NOTRANSIT,	  0, "notransit" },
-	{ VIFF_BLASTER,		  0, "blaster" },
 	{ VIFF_FORCE_LEAF,	  0, "force_leaf" },
 	{ VIFF_OTUNNEL,		  0, "old-tunnel" },
 };
@@ -2342,9 +2308,6 @@ void dump_vifs(FILE *fp, int detail)
 			scaletime(now - uv->uv_querier->al_ctime),
 			scaletime(uv->uv_querier->al_timer));
 	}
-	if (uv->uv_flags & VIFF_BLASTER)
-	    fprintf(fp, "                  blasterbuf size: %dk\n",
-			uv->uv_blasterlen / 1024);
 	fprintf(fp, "                      Nbr bitmaps: 0x%08x%08x\n",/*XXX*/
 			uv->uv_nbrmap.hi, uv->uv_nbrmap.lo);
 	if (uv->uv_prune_lifetime != 0)
