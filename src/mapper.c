@@ -86,6 +86,7 @@ vifi_t    numvifs;              /* to keep loader happy */
                                 /* (see COPY_TABLES macro called in kern.c) */
 
 Node      *find_node(uint32_t addr, Node **ptr);
+Node      *find_router(Node *node);
 Interface *find_interface(uint32_t addr, Node *node);
 Neighbor  *find_neighbor(uint32_t addr, Node *node);
 int        main(int argc, char *argv[]);
@@ -124,6 +125,16 @@ Node *find_node(uint32_t addr, Node **ptr)
 	return find_node(addr, &(n->left));
 
     return find_node(addr, &(n->right));
+}
+
+
+/* An alias may point to a node that has since been merged */
+Node *find_router(Node *node)
+{
+    while (node->tries == -1)
+	node = node->u.alias;
+
+    return node;
 }
 
 
@@ -285,8 +296,8 @@ void accept_neighbors(uint32_t src, uint32_t dst, uint8_t *p, size_t datalen, ui
 
     if (node->tries == 0)	/* Never heard of 'em; must have hit them at */
 	node->tries = 1;	/* least once, though...*/
-    else if (node->tries == -1)	/* follow alias link */
-	node = node->u.alias;
+    else
+	node = find_router(node);
 
 #define GET_ADDR(a) (a = ((uint32_t)*p++ << 24), a += ((uint32_t)*p++ << 16),\
 		     a += ((uint32_t)*p++ << 8), a += *p++)
@@ -317,7 +328,7 @@ void accept_neighbors(uint32_t src, uint32_t dst, uint8_t *p, size_t datalen, ui
     while (datalen > 0) {	/* loop through interfaces */
         uint32_t        ifc_addr;
         uint8_t         metric, threshold, ncount;
-        Node           *ifc_node;
+        Node           *ifc_node, *old;
         Interface      *ifc;
         Neighbor       *old_neighbors;
 
@@ -345,17 +356,13 @@ void accept_neighbors(uint32_t src, uint32_t dst, uint8_t *p, size_t datalen, ui
 	if (ifc_node->tries == 0) { /* new node */
 	    ifc_node->tries = -1;
 	    ifc_node->u.alias = node;
-	} else if (ifc_node != node
-		   && (ifc_node->tries > 0  ||  ifc_node->u.alias != node)) {
+	} else if ((old = find_router(ifc_node)) != node) {
 	    /* must merge two hosts' nodes */
 	    Interface  *ifc_i, *next_ifc_i;
 
-	    if (ifc_node->tries == -1) {
-		Node *tmp = ifc_node->u.alias;
-
+	    if (ifc_node->tries == -1)
 		ifc_node->u.alias = node;
-		ifc_node = tmp;
-	    }
+	    ifc_node = old;
 
 	    /* Merge ifc_node (foo_i) into node (foo_n) */
 
@@ -464,15 +471,15 @@ void accept_neighbors2(uint32_t src, uint32_t dst, uint8_t *p, size_t datalen, u
 
     if (node->tries == 0)	/* Never heard of 'em; must have hit them at */
 	node->tries = 1;	/* least once, though...*/
-    else if (node->tries == -1)	/* follow alias link */
-	node = node->u.alias;
+    else
+	node = find_router(node);
 
     while (datalen > 0) {	/* loop through interfaces */
 	Interface *ifc;
 	Neighbor  *old_neighbors;
 	uint32_t   ifc_addr;
 	uint8_t	   metric, threshold, ncount, flags;
-	Node   	  *ifc_node;
+	Node   	  *ifc_node, *old;
 
 	if (datalen < 4 + 4) {
 	    logit(LOG_WARNING, 0, "received truncated interface record from %s",
@@ -504,17 +511,13 @@ void accept_neighbors2(uint32_t src, uint32_t dst, uint8_t *p, size_t datalen, u
 	if (ifc_node->tries == 0) { /* new node */
 	    ifc_node->tries = -1;
 	    ifc_node->u.alias = node;
-	} else if (ifc_node != node
-		   && (ifc_node->tries > 0  ||  ifc_node->u.alias != node)) {
+	} else if ((old = find_router(ifc_node)) != node) {
 	    /* must merge two hosts' nodes */
 	    Interface  *ifc_i, *next_ifc_i;
 
-	    if (ifc_node->tries == -1) {
-		Node *tmp = ifc_node->u.alias;
-
+	    if (ifc_node->tries == -1)
 		ifc_node->u.alias = node;
-		ifc_node = tmp;
-	    }
+	    ifc_node = old;
 
 	    /* Merge ifc_node (foo_i) into node (foo_n) */
 
@@ -645,25 +648,24 @@ int retry_requests(Node *node)
 void print_map(Node *node)
 {
     char *name, *addr;
+    Node *rtr;
 
     if (!node)
 	return;
 
     print_map(node->left);
 
+    rtr = find_router(node);
+
     addr = inet_fmt(node->addr, s1, sizeof(s1));
-    if (!target_addr
-	|| (node->tries >= 0 && node->u.interfaces)
-	|| (node->tries == -1
-	    && node->u.alias->tries >= 0
-	    && node->u.alias->u.interfaces)) {
+    if (!target_addr || rtr->u.interfaces) {
 	if (show_names && (name = inet_name(node->addr, 0)))
 	    printf("%s (%s):", addr, name);
 	else
 	    printf("%s:", addr);
 
 	if (node->tries < 0)
-	    printf(" alias for %s\n\n", inet_fmt(node->u.alias->addr, s1, sizeof(s1)));
+	    printf(" alias for %s\n\n", inet_fmt(rtr->addr, s1, sizeof(s1)));
 	else if (!node->u.interfaces)
 	    printf(" no response to query\n\n");
 	else {
@@ -754,8 +756,7 @@ void graph_edges(Node *node)
 		    continue;
 		}
 
-		if (nb_node->tries < 0)
-		    nb_node = nb_node->u.alias;
+		nb_node = find_router(nb_node);
 
 		if (node != nb_node &&
 		    (!(nb2 = find_neighbor(node->addr, nb_node))
@@ -797,8 +798,7 @@ void elide_aliases(Node *node)
 		if (!nb_node)
 		    continue;
 
-		if (nb_node->tries < 0)
-		    nb->addr = nb_node->u.alias->addr;
+		nb->addr = find_router(nb_node)->addr;
 	    }
 	}
     }
