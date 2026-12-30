@@ -737,13 +737,22 @@ void free_all_routes(void)
 /*
  * Process an incoming neighbor probe message.
  */
-void accept_probe(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
+void accept_probe(int ifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
 {
+    struct uvif *uv;
     vifi_t vifi;
 
-    vifi = find_vif_direct(src, dst);
-    if (vifi == NO_VIF) {
+    vifi = find_vif_nbr(ifi, src, dst);
+    uv = find_uvif(vifi);
+    if (!uv) {
 	logit(LOG_WARNING, 0, "Ignoring probe from non-neighbor %s" , inet_fmt(src, s1, sizeof(s1)));
+	return;
+    }
+
+    /* The group is link-local, a unicast probe may have been routed here */
+    if (!(uv->uv_flags & VIFF_TUNNEL) && dst != dvmrp_group) {
+	logit(LOG_WARNING, 0, "Ignoring probe from %s, not sent to %s",
+	      inet_fmt(src, s1, sizeof(s1)), inet_fmt(dvmrp_group, s2, sizeof(s2)));
 	return;
     }
 
@@ -777,7 +786,7 @@ static int compare_rts(const void *rt1, const void *rt2)
 /*
  * Process an incoming route report message.
  */
-void accept_report(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
+void accept_report(int ifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
 {
     static struct newrt rt[MAX_NUM_RT]; /* Use heap instead of stack */ /* XXX: fixme */
     struct listaddr *nbr;
@@ -789,7 +798,7 @@ void accept_report(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t
     vifi_t vifi;
     int metric;
 
-    if ((vifi = find_vif_direct(src, dst)) == NO_VIF) {
+    if ((vifi = find_vif_nbr(ifi, src, dst)) == NO_VIF) {
 	logit(LOG_INFO, 0, "Ignoring route report from non-neighbor %s",
 	      inet_fmt(src, s1, sizeof(s1)));
 	return;

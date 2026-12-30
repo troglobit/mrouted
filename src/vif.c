@@ -821,6 +821,24 @@ vifi_t find_vif_direct(uint32_t src, uint32_t dst)
 }
 
 /*
+ * As find_vif_direct(), for messages only a neighbor on the link may
+ * send.  A source address can be forged from anywhere, so the packet
+ * must also have arrived on the interface that address belongs to.
+ * Tunnel peers are not on any link of ours, and without IP_PKTINFO
+ * we do not know where the packet arrived.
+ */
+vifi_t find_vif_nbr(int ifi, uint32_t src, uint32_t dst)
+{
+    vifi_t vifi = find_vif_direct(src, dst);
+    const struct uvif *uv = find_uvif(vifi);
+
+    if (!uv || (uv->uv_flags & VIFF_TUNNEL) || ifi <= 0)
+	return vifi;
+
+    return uv->uv_ifindex == ifi ? vifi : NO_VIF;
+}
+
+/*
  * Send group membership queries on each interface for which I am querier.
  * Note that technically, there should be a timer per interface, as the
  * dynamics of querier election can cause the "right" time to send a

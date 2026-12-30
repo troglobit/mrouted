@@ -368,11 +368,11 @@ void accept_igmp(int ifi, size_t recvlen)
 
 	    switch (igmp->igmp_code) {
 		case DVMRP_PROBE:
-		    accept_probe(src, dst, (char *)(igmp + 1), igmpdatalen, group);
+		    accept_probe(ifi, src, dst, (char *)(igmp + 1), igmpdatalen, group);
 		    return;
 
 		case DVMRP_REPORT:
-		    accept_report(src, dst, (char *)(igmp + 1), igmpdatalen, group);
+		    accept_report(ifi, src, dst, (char *)(igmp + 1), igmpdatalen, group);
 		    return;
 
 		case DVMRP_ASK_NEIGHBORS:

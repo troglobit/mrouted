@@ -1667,7 +1667,7 @@ void logit(int severity, int syserr, const char *format, ...)
 }
 
 /* dummies */
-void accept_probe(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
+void accept_probe(int ifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
 {
 }
 
@@ -1679,7 +1679,7 @@ void accept_neighbor_request2(uint32_t src, uint32_t dst)
 {
 }
 
-void accept_report(uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
+void accept_report(int ifi, uint32_t src, uint32_t dst, char *p, size_t datalen, uint32_t level)
 {
 }
 

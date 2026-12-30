@@ -292,8 +292,8 @@ extern void		update_route(uint32_t, uint32_t, uint32_t, uint32_t, vifi_t, struct
 extern void		age_routes(void);
 extern void		expire_all_routes(void);
 extern void		free_all_routes(void);
-extern void		accept_probe(uint32_t, uint32_t, char *, size_t, uint32_t);
-extern void		accept_report(uint32_t, uint32_t, char *, size_t, uint32_t);
+extern void		accept_probe(int, uint32_t, uint32_t, char *, size_t, uint32_t);
+extern void		accept_report(int, uint32_t, uint32_t, char *, size_t, uint32_t);
 extern struct rtentry  *determine_route(uint32_t src);
 extern struct rtentry  *route_iter(struct rtentry **rt);
 extern void		report(int, vifi_t, uint32_t);
@@ -322,6 +322,7 @@ extern struct uvif     *find_next_uvif(vifi_t *);
 extern struct uvif     *find_uvif(vifi_t);
 extern vifi_t		find_vif(int);
 extern vifi_t		find_vif_direct(uint32_t, uint32_t);
+extern vifi_t		find_vif_nbr(int, uint32_t, uint32_t);
 extern uint32_t         vif_nbr_expire_time(struct listaddr *);
 extern void		age_vifs(void);
 extern char            *vif_sflags(uint32_t);
