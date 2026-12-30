@@ -173,9 +173,8 @@ int pev_sock_del(int id)
 
 	for (entry = pl; entry; entry = entry->next) {
 		if (entry->id == id) {
-			/* Mark for deletion and issue a new run */
+			/* Mark for deletion, pev_check() reaps it on the next run */
 			entry->active = 0;
-			sig_handler(0);
 
 			if (entry->cb_del)
 				entry->cb_del(entry->arg);
@@ -538,8 +537,16 @@ static void pev_event(int sd, void *arg)
 
 int pev_init(void)
 {
+	int flags;
+
 	if (pipe(events))
 		return -1;
+
+	/* A signal handler must never block on a full pipe */
+	flags = fcntl(events[1], F_GETFL);
+	if (flags == -1 || fcntl(events[1], F_SETFL, flags | O_NONBLOCK) == -1)
+		return -1;
+
 	if (pev_sock_add(events[0], pev_event, NULL) < 0)
 		return -1;
 
