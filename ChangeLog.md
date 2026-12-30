@@ -3,6 +3,35 @@ Change Log
 
 All notable changes to the project are documented in this file.
 
+[v4.8][UNRELEASED]
+------------------
+
+### Changes
+
+- Drop `map-mbone`, its man page and Debian package.  It was written to map
+  the MBone, which is long gone.  Use `mrinfo` to query one router at a time
+- Drop the `blaster` interface setting, it did not work from v3.9.1 until v4.7.
+  The keyword is still accepted in `mrouted.conf`, with a warning
+
+### Fixes
+
+- Fix `mrouted` hanging forever on a burst of IGMPv3 reports with many sources.
+  Each deleted timer wrote to the event loop's own pipe, which was blocking and
+  read one byte per turn, so the daemon ended up waiting for itself and did
+  not even react to `SIGTERM`.  Introduced in v4.6.  Reported by Ionavel
+- Fix `mrouted` exiting when a 65th DVMRP neighbor shows up.  Probes are not
+  authenticated, so one host with forged source addresses was enough.  The
+  neighbor is now ignored with a warning.  Reported by Ionavel
+- DVMRP probes and route reports must now arrive on the interface their source
+  address belongs to, and a probe on a LAN must be sent to 224.0.0.4.  Forged
+  probes from another network could otherwise fill the neighbor table and keep
+  real neighbors out.  A host on the LAN itself can still do that, since DVMRP
+  has no authentication.  Use `force-leaf` on interfaces with no other routers
+- One interface can now hold at most 32 of the 64 neighbors, leaving room for
+  the neighbors on other interfaces
+- Sockets are now close-on-exec and non-blocking, as was always intended
+
+
 [v4.7][] - 2026-09-13
 ---------------------
 
@@ -741,6 +770,7 @@ v3.5 - 1995-05-08
 
 
 [UNRELEASED]: https://github.com/troglobit/mrouted/compare/4.7...HEAD
+[v4.8]:       https://github.com/troglobit/mrouted/compare/4.7...4.8
 [v4.7]:       https://github.com/troglobit/mrouted/compare/4.6...4.7
 [v4.6]:       https://github.com/troglobit/mrouted/compare/4.5...4.6
 [v4.5]:       https://github.com/troglobit/mrouted/compare/4.4...4.5
