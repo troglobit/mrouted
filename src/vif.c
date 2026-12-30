@@ -1713,6 +1713,7 @@ struct listaddr *update_neighbor(vifi_t vifi, uint32_t addr, int msgtype, char *
     int has_genid = 0;
     int dvmrpspec = 0;
     struct listaddr *n;
+    size_t nbrs_on_vif;
     struct uvif *uv;
     size_t i;
 
@@ -1821,6 +1822,17 @@ struct listaddr *update_neighbor(vifi_t vifi, uint32_t addr, int msgtype, char *
 	    /* XXX want extensible bitmaps! */
 	    logit(LOG_WARNING, 0, "Too many neighbors, max %zu, ignoring %s on vif %u",
 		  MAXNBRS, inet_fmt(addr, s1, sizeof(s1)), vifi);
+	    return NULL;
+	}
+
+	/* Leave room in the table for neighbors on our other interfaces */
+	nbrs_on_vif = 0;
+	TAILQ_FOREACH(n, &uv->uv_neighbors, al_link)
+	    nbrs_on_vif++;
+
+	if (nbrs_on_vif >= MAXVIFNBRS) {
+	    logit(LOG_WARNING, 0, "Too many neighbors on vif %u, max %zu, ignoring %s",
+		  vifi, MAXVIFNBRS, inet_fmt(addr, s1, sizeof(s1)));
 	    return NULL;
 	}
 

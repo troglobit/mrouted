@@ -61,6 +61,7 @@ typedef struct {
 } nbrbitmap_t;
 #define	MAXNBRS		2 * NBRBITS
 #define	NO_NBR		MAXNBRS
+#define	MAXVIFNBRS	NBRBITS		/* One vif may use half of nbrs[] */
 
 #define	NBRM_SET(n, m)		(((n) < NBRBITS) ? ((m).lo |= (1 << (n))) :  \
 				      ((m).hi |= (1 << (n - NBRBITS))))
