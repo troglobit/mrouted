@@ -593,11 +593,15 @@ static void ipc_handle(int sd, void *arg)
 	socklen_t socklen = 0;
 	struct ipc msg;
 	ssize_t len;
+	int off = 0;
 	int client;
 
 	client = accept(sd, NULL, &socklen);
 	if (client < 0)
 		return;
+
+	/* On BSD the client inherits O_NONBLOCK from the listening socket */
+	(void)ioctl(client, FIONBIO, &off);
 
 	len = read(client, &msg, sizeof(msg));
 	if (len < 0) {

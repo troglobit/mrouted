@@ -246,7 +246,8 @@ static void igmp_read(int sd, void *arg)
 	if (errno == EINTR)
 	    continue;		/* Received signal, retry syscall. */
 
-	logit(LOG_ERR, errno, "Failed recvfrom() in igmp_read()");
+	if (errno != EAGAIN && errno != EWOULDBLOCK)
+	    logit(LOG_WARNING, errno, "Failed recvmsg() in igmp_read()");
 	return;
     }
 

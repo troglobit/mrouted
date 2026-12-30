@@ -152,10 +152,10 @@ int pev_sock_add(int sd, void (*cb)(int, void *), void *arg)
 	}
 
 	rc = fcntl(sd, F_GETFD);
-	if (rc == -1)
+	if (rc == -1 || fcntl(sd, F_SETFD, rc | FD_CLOEXEC) == -1)
 		return -1;
-	rc = fcntl(sd, F_SETFD, rc | O_CLOEXEC | O_NONBLOCK);
-	if (rc == -1)
+	rc = fcntl(sd, F_GETFL);
+	if (rc == -1 || fcntl(sd, F_SETFL, rc | O_NONBLOCK) == -1)
 		return -1;
 
 	entry = pev_new(PEV_SOCK, cb, arg);

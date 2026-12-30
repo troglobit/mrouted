@@ -44,7 +44,8 @@ static void icmp_handler(int fd, void *arg)
 	if (errno == EINTR)
 	    continue;
 
-	logit(LOG_WARNING, errno, "ICMP");
+	if (errno != EAGAIN && errno != EWOULDBLOCK)
+	    logit(LOG_WARNING, errno, "ICMP");
 	return;
     }
 
