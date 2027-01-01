@@ -11,7 +11,7 @@ DVMRP uses Reverse Path Forwarding[^1] (RPF) to determine the best
 received as input to make sure that both source address and interface
 are in the routing table.  It looks up the source address in the
 forwarding table[^2] and compares that entry with the receiving entry
-(RFP check).  If the interface and entry do not match or are not in the
+(RPF check).  If the interface and entry do not match or are not in the
 table, then the packets are discarded.  If there is a match, then the
 router forwards the packets.
 
@@ -63,7 +63,7 @@ from a *downstream neighbor*, multicast packets will be sent on that
 interface.
 
 The above procedures of Pruning and Grafting could initiate a similar
-action in the receiving routers.  This means that unnecesary data
+action in the receiving routers.  This means that unnecessary data
 traffic will be reduced in the network, which is the advantage of DVMRP.
 
 

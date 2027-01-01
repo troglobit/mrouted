@@ -27,7 +27,7 @@ Coding Style
 
 mrouted is written in C.  C is an old language and sometimes that age is
 clearly visible.  The current maintainer has tried to (re)enforce a
-consistent and more modern C style, without having to completly
+consistent and more modern C style, without having to completely
 re-indent the whole code base.
 
 First of all, lines are allowed to be longer than 72 characters these
@@ -72,7 +72,7 @@ how `git commit -s` is used to automatically add a `Signed-off-by`:
     More detailed explanatory text, if necessary.  Wrap it to about 72
     characters or so.  In some contexts, the first line is treated as
     the subject of an email and the rest of the text as the body.  The
-    blank line separating the ummary from the body is critical (unless
+    blank line separating the summary from the body is critical (unless
     you omit the body entirely); tools like rebase can get confused if
     you run the two together.
     
@@ -92,7 +92,7 @@ Target Systems
 
 mrouted mainly targets modern UNIX systems and has been tested on both
 Debian and Ubuntu for Linux, FreeBSD, and NetBSD.  Please consider these
-targets when submitting changes.  If you cannot test on them do this, be
+targets when submitting changes.  If you cannot test on them, be
 prepared that your feature/fix will likely be delayed by the maintainer,
 who will attempt to test and in some cases port the feature for you.
 

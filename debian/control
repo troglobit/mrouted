@@ -12,7 +12,7 @@ Vcs-Git: https://github.com/troglobit/mrouted.git
 Package: mrouted
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: Simple multicast routing for UNIX
+Description: Multicast routing for UNIX
  mrouted is the original implementation of the DVMRP multicast routing
  protocol, RFC 1075.
  .
@@ -41,7 +41,7 @@ Description: Print multicast path from a source to a receiver
  in DVMRP multicast routers, mrouted version 3.3 and later, that is
  accessed via an extension to the IGMP protocol.  A trace query is
  passed hop-by-hop along the reverse path from the receiver to the
- source, ollecting hop addresses, packet counts, and routing error
+ source, collecting hop addresses, packet counts, and routing error
  conditions along the path, and then the response is returned to
  the requestor.
 

@@ -5,7 +5,7 @@
 .\"
 .\" The mrouted program is COPYRIGHT 1989 by The Board of Trustees of
 .\" Leland Stanford Junior University.
-.Dd Jan 1, 2021
+.Dd January 1, 2027
 .Dt MROUTED.CONF 5
 .Os
 .Sh NAME
@@ -57,13 +57,14 @@ significant.  The
 .Dq #\&
 character marks start of a comment to end of line.
 .Bl -tag -offset indent
-.It Cm cache-lifetime Ar <60-86400>
+.It Cm cache-lifetime Ar sec
 This setting defines the time in seconds that a cached multicast route
-stays in kernel before timing out.  The value of this entry should lie
-between 300 (5 min) and 86400 (1 day).  It defaults to 300.
-.It Cm prune-lifetime Ar <120-86400>
-The average lifetime in seconds of prunes sent towards parents.  The
-actual lifetimes are randomized in the range [.5secs, 1.5secs].  Smaller
+stays in kernel before timing out.  The minimum is 60, and there is
+little point in going above 86400 (1 day).  It defaults to 300.
+.It Cm prune-lifetime Ar sec
+The average lifetime in seconds of prunes sent towards parents, at least
+120.  The actual lifetimes are randomized in the range 0.5 to 1.5 times
+this value.  Smaller
 values cause less state to be kept both at this router and the parent,
 at the cost of more frequent broadcasts.  However, some routers (e.g.
 mrouted <3.3 and all currently known versions of Cisco's IOS) do not use
@@ -112,7 +113,7 @@ keyword can also be specified on individual interfaces.
 Some multicast routers, and some IGMP snooping switches, do not support
 IP options like Router Alert, which is enabled in
 .Nm mrouted
-by default.  This command to disable this IP option.  Regardless of this
+by default.  Use this command to disable this IP option.  Regardless of this
 setting,
 .Nm mrouted
 always calculates the IP payload offset based on the IP header length
@@ -133,7 +134,7 @@ it is strongly recommended to leave this setting commented out.  Use the
 setting to tweak behavior instead.
 .It Cm igmp-query-interval Ar <1-1024>
 This setting controls the IGMP query interval in seconds, used when this
-router is elected querier on a LAN.  The query interval on all eligable
+router is elected querier on a LAN.  The query interval on all eligible
 IGMP queriers on a LAN must be the same.  Default: 125.
 .Pp
 .Sy Note:
@@ -142,7 +143,7 @@ this value must be greater than the
 .It Cm igmp-query-response-interval Ar <1-1024>
 Controls the Max Resp Code in IGMP queries, which encodes the maximum
 time allowed before responding to a query.  Can be used to control the
-burstiness of IGMP/MLD traffic, a lower value causes burstier traffic.
+burstiness of IGMP traffic, a lower value causes burstier traffic.
 Default 10 sec.
 .Pp
 .Sy Note:
@@ -161,7 +162,7 @@ See also
 The robustness setting controls many aspects of IGMP timers, for end
 devices and routers alike.  Default 2.
 .Pp
-.Bl -tag -indent
+.Bl -tag -offset indent
 .It Group Membership Timeout
 Number of seconds before
 .Nm mrouted
@@ -185,11 +186,11 @@ assumes there are no further local members of a group on the LAN.  The
 number of group-specific queries is equal to the value of the robustness
 variable.
 .El
-.It Cm no phyint 
+.It Cm no phyint
 By default all interfaces are enabled.  This command disables all
 interfaces, useful on routers with lots of interfaces where
 .Nm mrouted
-should run on only only a select few.
+should run on only a select few.
 .Pp
 .Sy Example:
 .Bd -literal -offset indent -compact
@@ -201,10 +202,10 @@ phyint eth12 enable
 .Sy Note:
 Most UNIX kernels, including Linux, have a hard coded limit of 32 VIFs.
 In non-trivial setups this limit is often reached, causing weird errors
-that can be difficuly to debug.  The recommendation for those cases is
+that can be difficult to debug.  The recommendation for those cases is
 to disable all phyint (this setting), and then selectively enable only
 the ones needed.
-.It Cm phyint Ar <local-addr | ifname> Oo Cm disable | enable Oc Oo Cm passive Oc Oo Cm force-leaf Oc Oo Cm noflood Oc Oo Cm igmpv1 | igmpv2 | igmpv3 Oc Oo Cm static-group Ar group Oc Oo Cm altnet Ar network Ns / Ns Ar mask-len Oc Oo Cm boundary Ar boundary-name | scoped-addr Ns / Ns Ar mask-len Oc Oo Cm metric Ar <1-31> Oc Oo Cm advert-metric Ar <0-31> Oc Oo Cm prune-lifetime Ar sec Oc Oo Cm rexmit-prunes Oo Ar on | off Oc Oc Oo Cm allow-nonpruners Oc Oo Cm notransit Oc Oo Cm accept|deny Po Ar route Ns / Ns Ar mask-len Oo Cm exact Oc Pc Ns + Oo Cm bidir Oc Oc Oo Cm rate-limit Ar kbps Oc Oo Cm threshold Ar ttl Oc
+.It Cm phyint Ar <local-addr | ifname> Oo Cm disable | enable Oc Oo Cm passive Oc Oo Cm force-leaf Oc Oo Cm noflood Oc Oo Cm igmpv1 | igmpv2 | igmpv3 Oc Oo Cm static-group Ar group Oc Oo Cm join-group Ar group Oc Oo Cm altnet Ar network Ns / Ns Ar mask-len Oc Oo Cm boundary Ar boundary-name | scoped-addr Ns / Ns Ar mask-len Oc Oo Cm metric Ar <1-31> Oc Oo Cm advert-metric Ar <0-31> Oc Oo Cm prune-lifetime Ar sec Oc Oo Cm rexmit-prunes Oo Ar on | off Oc Oc Oo Cm allow-nonpruners Oc Oo Cm notransit Oc Oo Cm accept|deny Po Ar route Ns / Ns Ar mask-len Oo Cm exact Oc Pc Ns + Oo Cm bidir Oc Oc Oo Cm rate-limit Ar kbps Oc Oo Cm threshold Ar ttl Oc
 .Pp
 This setting selects and alters properties of the physical interfaces
 .Nm mrouted
@@ -271,6 +272,11 @@ or access to the switch is restricted.
 .It Cm altnet Ar network Ns / Ns Ar mask-len
 If an interface is attached to multiple IP subnets, describe each
 additional subnet with this keyword.
+.It Cm netmask Ar mask
+Use
+.Ar mask ,
+in dotted-quad form, for the subnet of this interface, overriding the
+netmask the kernel reports.
 .It Cm boundary Ar boundary-name | scoped-addr Ns / Ns Ar mask-len
 allows an interface to be configured as an administrative boundary
 for the specified scoped address.
@@ -378,8 +384,9 @@ filters are only applied on input.  Poison reverse routes are never
 filtered out.
 .It Cm rate-limit Ar kbps
 allows the network administrator to specify a certain bandwidth in kbps
-which would be allocated to multicast traffic.  It defaults to 500 kbps
-on tunnels, and 0 (unlimited) on physical interfaces.
+which would be allocated to multicast traffic.  It defaults to 0
+(unlimited) on both tunnels and physical interfaces, the maximum is
+100000.
 .It Cm threshold Ar ttl
 is the minimum IP time-to-live required for a multicast datagram to be
 forwarded to the given interface or tunnel.  It is used to control the
@@ -450,11 +457,10 @@ phyint 172.16.12.38 boundary EE
 # support multicasting.
 phyint atm0 disable
 
-# This is an internal tunnel to another EE subnet.
-# Remove the default tunnel rate limit, since this
-# tunnel is over Ethernets.
+# This is an internal tunnel to another EE subnet,
+# with a rate limit of 500 kbps.
 tunnel 192.168.5.4 192.168.55.101
-       metric 1 threshold 1 rate-limit 0
+       metric 1 threshold 1 rate-limit 500
 
 # This is our tunnel to the outside world.
 # Careful with those boundaries, Eugene.

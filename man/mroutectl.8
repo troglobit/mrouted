@@ -1,4 +1,4 @@
-.Dd Jan 1, 2021
+.Dd January 1, 2027
 .Dt MROUTECTL 8 SMM
 .Os
 .Sh NAME
@@ -21,11 +21,18 @@
 .Ar log Op ? | none | LEVEL
 .Pp
 .Nm
+.Ar reload ifaces
+.Pp
+.Nm
+.Ar show compat
+.Nm
 .Ar show igmp Op Ar interfaces | groups
 .Nm
 .Ar show interfaces
 .Nm
 .Ar show mfc
+.Nm
+.Ar show neighbor
 .Nm
 .Ar show routes
 .Nm
@@ -45,7 +52,7 @@ for
 .Cm show status .
 .Sh OPTIONS
 This program follows the usual UNIX command line syntax, with long
-options starting with two dashes (`-').  The options are as follows:
+options starting with two dashes (`--').  The options are as follows:
 .Bl -tag -width Ds
 .It Fl d, -detail
 Detailed output, where applicable, see each command below.
@@ -79,7 +86,7 @@ The following commands are available:
 .It Nm Ar debug Op ? | none | SYSTEM Op ,SYSTEM
 Control
 .Nm mrouted
-subystem debugging at runtime.  Multiple subsystems can be
+subsystem debugging at runtime.  Multiple subsystems can be
 enabled, separate with comma.  E.g.
 .Bd -literal -offset indent
 mroutectl debug igmp,routes
@@ -100,7 +107,7 @@ mroutectl debug none
 Available subsystems:
 .Bl -tag -width "route-detail | rtdetail" -compact -offset indent
 .It Cm packet | pkt
-Debug inbound/outbout packets
+Debug inbound/outbound packets
 .It Cm pruning | prunes
 Pruning operations, or pruned routes
 .It Cm routing | routes
@@ -126,7 +133,8 @@ Debug IGMP, including DVMRP, messages
 .It Cm icmp
 Debug ICMP messages
 .It Cm all | 3
-Enable all subsystems (may trigger log rate limiter)
+Enable all subsystems, except the noisy timer (may trigger log rate
+limiter)
 .El
 .It Nm Ar help
 Show usage instructions and exit.

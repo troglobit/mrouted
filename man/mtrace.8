@@ -74,7 +74,7 @@
 .Nd print multicast path from a source to a receiver
 .Sh SYNOPSIS
 .Nm mtrace
-.Op Fl lMnpsv
+.Op Fl hlMnpsv
 .Op Fl d Ar level
 .Op Fl g Ar gateway
 .Op Fl i Ar if_addr
@@ -149,6 +149,8 @@ This must be the last-hop router on the path from the intended
 to the
 .Ar receiver .
 .Em NOTE: Read the BUGS section below.
+.It Fl h
+Print a help message and exit.
 .It Fl i Ar if_addr
 Use
 .Ar if_addr

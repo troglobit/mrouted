@@ -80,11 +80,12 @@
 .Op Fl d Ar level
 .Op Fl r Ar count
 .Op Fl t Ar seconds
-.Ar router
+.Op Ar router
 .Sh DESCRIPTION
 .Nm
 attempts to display the configuration information from the specified multicast capable
-.Ar router .
+.Ar router ,
+by default the one on this host, 127.0.0.1.
 .Pp
 .Nm
 uses the ASK_NEIGHBORS IGMP message to query the specified multicast

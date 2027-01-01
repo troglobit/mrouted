@@ -5,7 +5,7 @@
 .\"
 .\" The mrouted program is COPYRIGHT 1989 by The Board of Trustees of
 .\" Leland Stanford Junior University.
-.Dd Jan 7, 2021
+.Dd January 1, 2027
 .Dt MROUTED 8 SMM
 .Os
 .Sh NAME
@@ -14,7 +14,7 @@
 .Sh SYNOPSIS
 .Nm mrouted
 .Op Fl hnsv
-.Op Fl d Ar SYS[,SYS,...
+.Op Fl d Ar SYS[,SYS...]
 .Op Fl f Ar FILE
 .Op Fl i Ar NAME
 .Op Fl l Ar LEVEL
@@ -26,7 +26,7 @@
 .Nm
 is the original implementation of the Distance-Vector Multicast Routing
 Protocol (DVMRP), RFC 1075.  A dynamic (automatic) multicast routing
-daemon, that also supports static routing.  See
+daemon, that also supports static group memberships.  See
 .Xr mrouted.conf 5
 for information on the
 .Cm static-group
@@ -95,15 +95,15 @@ multicast forwarding.
 This program follows the usual UNIX command line syntax, with long
 options starting with two dashes (`--').  The options are as follows:
 .Bl -tag -width Ds
-.It Fl d, -debug Ar SYS[,SYS,..]
+.It Fl d, -debug Ar SYS[,SYS...]
 This option enables subsystem debug messages and causes
 .Nm
-to run in the foreground of the starting terminal, regardless of the
-.Fl l
-flag controls the (syslog) log level of each subsystem.  Use '?' for a
-complete list of supported subsystems.
+to run in the foreground of the starting terminal.  The messages are
+logged at the debug level, so remember to also set
+.Fl l Ar debug .
+Use '?' for a complete list of supported subsystems.
 .Pp
-Available subystems:
+Available subsystems:
 .Pp
 .Bl -tag -width route-detail -compact -offset indent
 .It Cm packet
@@ -116,6 +116,8 @@ Display more information about routing update packets sent or received
 Display routing updates in excruciating detail.  This is generally way too much information
 .It Cm neighbors
 Display information about neighbor discovery
+.It Cm kernel
+Display the calls made to the kernel and their result
 .It Cm cache
 Display insertions, deletions and refreshes of entries in the kernel forwarding cache
 .It Cm timer
@@ -156,8 +158,9 @@ or
 and
 .Pa /etc/mrouted.conf .
 .It Fl l, -loglevel Ar LEVEL
-Set log level for syslog messages: none, err, notice (default), info,
-debug. Use '?' for a complete list of supported log levels.
+Set log level: none, error, warning, notice (default), info, debug.  A
+unique prefix, like err, is enough.  Use '?' for a complete list of
+supported log levels.
 .Pp
 .Bl -tag -width WARNING -compact -offset indent
 .It Cm none
@@ -189,7 +192,7 @@ Use
 for log messages, warnings and error conditions.  This is the default
 when running in the background.  When running in the foreground, see
 .Fl n ,
-log messages are printed to stdout.
+log messages are printed to stderr.
 .It Fl t, -table-id Ar ID
 Set multicast routing table ID.  Remember to also create routing rules
 directing packets to the table.  This example uses routing table ID 123:
@@ -203,6 +206,8 @@ Only available on Linux.
 .It Fl u, -ipc Ar FILE
 Override UNIX domain socket filename, the default on most systems is
 .Pa /var/run/mrouted.sock .
+.It Fl v, -version
+Show program version and exit.
 .It Fl w, -startup-delay Ar SEC
 Wait for
 .Ar SEC
@@ -238,7 +243,7 @@ when it has completed its start up and is ready to receive signals.
 .It Pa /etc/mrouted.conf
 Main configuration file.
 .It Pa /var/lib/misc/mrouted.genid
-DVMRP generation ID.  Used by neighboring DVRMP routers to detect when a
+DVMRP generation ID.  Used by neighboring DVMRP routers to detect when a
 router is restarted.  On BSD
 .Pa /var/db/mrouted.genid
 is used.
