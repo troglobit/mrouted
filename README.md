@@ -26,9 +26,9 @@ or [pimd-dense project](https://github.com/troglobit/pimd-dense), for
 IPv6 the [pim6sd project](https://github.com/troglobit/pim6sd) may be of
 interest.
 
-mrouted is *simple* to use.  DVMRP is derived from RIP, which means it
-works stand-alone without any extra network setup required.  You can get
-up and running in a matter of minutes.  Use the built-in [IP-in-IP][]
+DVMRP is derived from RIP, which means mrouted works stand-alone without
+any extra network setup required.  You can get up and running in a
+matter of minutes.  Use the built-in [IP-in-IP][]
 tunneling support, or GRE, to traverse Internet or intranets.
 
 mrouted is developed on Linux and works as-is out of the box.  Other
@@ -69,13 +69,13 @@ Alternatively, you may of course also set up GRE tunnels between your
 multicast capable routers.
 
 If you have *many* interfaces on your system you may want to look into
-the `no phyint` setting in [mroute.conf(5)][].  Linux users may also
+the `no phyint` setting in [mrouted.conf(5)][].  Linux users may also
 need to adjust `/proc/sys/net/ipv4/igmp_max_memberships` to a value
 larger than the default 20.  mrouted needs 3x the number of interfaces
 (vifs) for the relevant control protocol groups.  The kernel (Linux &
 BSD) *maximum* number of interfaces to use for multicast routing is 32.
 
-**Note:** mrouted must run with sufficient capabilities, or as root.
+**Note:** mrouted must run as root.
 
 
 Configuration
@@ -109,8 +109,9 @@ Build & Install
 
 ### Debian/Ubuntu
 
-    curl -sS https://deb.troglobit.com/pubkey.gpg | sudo apt-key add -
-    echo "deb [arch=amd64] https://deb.troglobit.com/debian stable main" | sudo tee /etc/apt/sources.list.d/troglobit.list
+    sudo mkdir -p /etc/apt/keyrings
+    sudo curl -fsSL -o /etc/apt/keyrings/troglobit.asc https://deb.troglobit.com/pubkey.gpg
+    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/troglobit.asc] https://deb.troglobit.com/debian stable main" | sudo tee /etc/apt/sources.list.d/troglobit.list
     sudo apt-get update && sudo apt-get install mrouted
 
 ### Building from Source
@@ -148,7 +149,8 @@ unreleased features, then you need to know a few things about the
 
 To build from GIT you first need to clone the repository and run the
 `autogen.sh` script.  This requires `automake` and `autoconf` to be
-installed on your system.
+installed on your system, along with `pkg-config` and a yacc, e.g.,
+`bison` or `byacc`.
 
     git clone https://github.com/troglobit/mrouted.git
     cd mrouted/
@@ -182,7 +184,7 @@ beta as a de facto stable release, with (mostly) minor patches for
 system adaptations.  Over time however many dropped support, but Debian
 and OpenBSD kept it under their wings.
 
-In March 2003 [OpenBSD](http://www.openbsd.org/), led by the fearless
+In March 2003 [OpenBSD](https://www.openbsd.org/), led by the fearless
 Theo de Raadt, managed to convince Stanford to release mrouted under a
 [fully free license][License], the [3-clause BSD license][BSD License].
 Unfortunately, and despite the license issue being corrected by OpenBSD,
@@ -195,14 +197,14 @@ mrouted on [GitHub][repo] based on the last release by Bill Fenner, the
 all (?) known patches and continuously track the OpenBSD project, which
 is based on the 3.8 release, for any relevant fixes.
 
-[1]:               http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=288112
-[License]:         http://www.openbsd.org/cgi-bin/cvsweb/src/usr.sbin/mrouted/LICENSE
+[1]:               https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=288112
+[License]:         https://cvsweb.openbsd.org/src/usr.sbin/mrouted/LICENSE
 [License Badge]:   https://img.shields.io/badge/License-BSD%203--Clause-blue.svg
-[BSD License]:     http://en.wikipedia.org/wiki/BSD_licenses
-[RFC 1075]:        http://tools.ietf.org/html/rfc1075
+[BSD License]:     https://en.wikipedia.org/wiki/BSD_licenses
+[RFC 1075]:        https://www.rfc-editor.org/rfc/rfc1075
 [IP-in-IP]:        https://en.wikipedia.org/wiki/IP_in_IP
 [buildsystem]:     https://airs.com/ian/configure/
-[mgen(1)]:         https://www.nrl.navy.mil/itd/ncs/products/mgen
+[mgen(1)]:         https://github.com/USNavalResearchLaboratory/mgen
 [mcjoin(1)]:       https://github.com/troglobit/mcjoin/
 [mrouted(8)]:      https://man.troglobit.com/man8/mrouted.8.html
 [mroutectl(8)]:    https://man.troglobit.com/man8/mroutectl.8.html

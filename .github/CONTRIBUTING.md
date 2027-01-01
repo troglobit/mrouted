@@ -106,5 +106,5 @@ Bill & Ted; [be excellent to each other][conduct].
 
 [github]:   https://github.com/troglobit/mrouted/
 [KNF]:      https://en.wikipedia.org/wiki/Kernel_Normal_Form
-[gitbook]:  https://git-scm.com/book/ch5-2.html
+[gitbook]:  https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project
 [conduct]:  CODE-OF-CONDUCT.md

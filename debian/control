@@ -5,7 +5,7 @@ Maintainer: Joachim Wiberg <troglobit@gmail.com>
 Build-Depends: debhelper (>= 10), autoconf, automake, bison | byacc | btyacc,
                pkg-config
 Standards-Version: 4.3.0
-Homepage: https://troglobit.com/mrouted.shtml
+Homepage: https://troglobit.com/projects/mrouted/
 Vcs-Browser: https://github.com/troglobit/mrouted
 Vcs-Git: https://github.com/troglobit/mrouted.git
 
@@ -16,10 +16,10 @@ Description: Multicast routing for UNIX
  mrouted is the original implementation of the DVMRP multicast routing
  protocol, RFC 1075.
  .
- mrouted is *simple* to use.  DVMRP is derived from RIP, which means it
- works stand-alone without any extra network setup required.  You can get
- up and running in a matter of minutes.  Use the built-in IP-in-IP
- tunneling support, or GRE, to traverse Internet or intranets.
+ DVMRP is derived from RIP, which means mrouted works stand-alone without
+ any extra network setup required.  You can get up and running in a
+ matter of minutes.  Use the built-in IP-in-IP tunneling support, or GRE,
+ to traverse Internet or intranets.
 
 Package: mrinfo
 Architecture: any

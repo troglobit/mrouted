@@ -128,6 +128,7 @@ struct uvif {
     uint32_t	     uv_nroutes;        /* num routes with this vif as parent*/
     struct ip 	    *uv_encap_hdr;      /* Pre-formed header to encap msgs   */
     int		     uv_ifindex;        /* Primarily for Linux systems       */
+    time_t	     uv_ctime;	        /* When the vif was last started     */
 };
 
 #define VIFF_KERNEL_FLAGS	(VIFF_TUNNEL|VIFF_SRCRT)

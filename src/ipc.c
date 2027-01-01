@@ -140,6 +140,11 @@ static const char *ifstate(struct uvif *uv)
 	return "Up";
 }
 
+static int ifup(struct uvif *uv)
+{
+	return !(uv->uv_flags & (VIFF_DOWN | VIFF_DISABLED));
+}
+
 static void show_iface(FILE *fp, int detail)
 {
 	struct listaddr *al;
@@ -161,7 +166,7 @@ static void show_iface(FILE *fp, int detail)
 			ifstate(uv),
 			uv->uv_metric,
 			uv->uv_threshold, /* TTL scoping */
-			"0:00:00",	  /* XXX fixme */
+			ifup(uv) ? scaletime(thyme - uv->uv_ctime) : "-",
 			vif_sflags(uv->uv_flags));
 	}
 }

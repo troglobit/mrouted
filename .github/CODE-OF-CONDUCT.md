@@ -40,5 +40,5 @@ maintainers.
 This Code of Conduct is adapted from the [Contributor Covenant][1],
 [version 1.2.0][2].
 
-[1]: http://contributor-covenant.org
-[2]: http://contributor-covenant.org/version/1/2/0/
+[1]: https://www.contributor-covenant.org
+[2]: https://www.contributor-covenant.org/version/1/2/0/

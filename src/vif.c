@@ -500,6 +500,7 @@ void start_vif2(vifi_t vifi)
     if (!uv)
 	return;
     src = uv->uv_lcl_addr;
+    time(&uv->uv_ctime);
 
     /*
      * Update the existing route entries to take into account the new vif.

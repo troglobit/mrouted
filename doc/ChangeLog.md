@@ -12,6 +12,7 @@ All notable changes to the project are documented in this file.
   the MBone, which is long gone.  Use `mrinfo` to query one router at a time
 - Drop the `blaster` interface setting, it did not work from v3.9.1 until v4.7.
   The keyword is still accepted in `mrouted.conf`, with a warning
+- `mroutectl show interfaces` now shows the uptime of each interface
 
 ### Fixes
 
