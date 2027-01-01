@@ -28,9 +28,9 @@ struct pev {
 		int sd;
 		int signo;
 		struct {
-			int timeout;
-			int period;
-			int gettime;
+			int64_t timeout;
+			int64_t period;
+			int64_t gettime;
 			struct timespec expiry;
 		};
 	};
@@ -50,6 +50,7 @@ static int status;
 
 static struct pev *pev_new  (int type, void (*cb)(int, void *), void *arg);
 static struct pev *pev_find (int type, int signo);
+static struct pev *pev_find_id (int id);
 
 /******************************* SIGNALS ******************************/
 
@@ -88,30 +89,24 @@ int pev_sig_add(int signo, void (*cb)(int, void *), void *arg)
 
 int pev_sig_del(int id)
 {
+	struct sigaction sa = { 0 };
 	struct pev *entry;
 
-	entry = pev_find(PEV_SIG, id);
-	if (!entry)
+	entry = pev_find_id(id);
+	if (!entry || entry->type != PEV_SIG) {
+		errno = ENOENT;
 		return -1;
+	}
 
-	sigaction(entry->signo, NULL, NULL);
+	sa.sa_handler = SIG_DFL;
+	sigaction(entry->signo, &sa, NULL);
 
 	return pev_sock_del(id);
 }
 
 int pev_sig_set_cb_del(int id, void (*cb)(void *))
 {
-	struct pev *entry;
-
-	entry = pev_find(PEV_SIG, id);
-	if (!entry) {
-		errno = ENOENT;
-		return -1;
-	}
-
-	entry->cb_del = cb;
-
-	return 0;
+	return pev_sock_set_cb_del(id, cb);
 }
 
 /******************************* SOCKETS ******************************/
@@ -171,20 +166,17 @@ int pev_sock_del(int id)
 {
 	struct pev *entry;
 
-	for (entry = pl; entry; entry = entry->next) {
-		if (entry->id == id) {
-			/* Mark for deletion, pev_check() reaps it on the next run */
-			entry->active = 0;
+	entry = pev_find_id(id);
+	if (!entry)
+		return -1;
 
-			if (entry->cb_del)
-				entry->cb_del(entry->arg);
+	/* Mark for deletion, pev_check() reaps it on the next run */
+	entry->active = 0;
 
-			return 0;
-		}
-	}
+	if (entry->cb_del)
+		entry->cb_del(entry->arg);
 
-	errno = ENOENT;
-	return -1;
+	return 0;
 }
 
 int pev_sock_open(int domain, int type, int proto, void (*cb)(int, void *), void *arg)
@@ -226,16 +218,13 @@ int pev_sock_set_cb_del(int id, void (*cb)(void *))
 {
 	struct pev *entry;
 
-	for (entry = pl; entry; entry = entry->next) {
-		if (entry->id == id) {
-			entry->cb_del = cb;
+	entry = pev_find_id(id);
+	if (!entry)
+		return -1;
 
-			return 0;
-		}
-	}
+	entry->cb_del = cb;
 
-	errno = ENOENT;
-	return -1;
+	return 0;
 }
 
 /******************************* TIMERS *******************************/
@@ -319,8 +308,7 @@ static void timer_run(int signo, void *arg)
 	clock_gettime(CLOCK_MONOTONIC, &now);
 
 	for (entry = pl; entry; entry = next) {
-		unsigned int sec, usec;
-		int timeout;
+		int64_t timeout;
 
 		next = entry->next;
 		if (entry->type != PEV_TIMER)
@@ -346,11 +334,9 @@ static void timer_run(int signo, void *arg)
 			}
 		}
 
-		sec  = timeout / 1000000;
-		usec = timeout % 1000000;
-		entry->expiry.tv_sec  = now.tv_sec + sec;
-		entry->expiry.tv_nsec = now.tv_nsec + (usec * 1000);
-		if (entry->expiry.tv_nsec > 1000000000) {
+		entry->expiry.tv_sec  = now.tv_sec + timeout / 1000000;
+		entry->expiry.tv_nsec = now.tv_nsec + (timeout % 1000000) * 1000;
+		if (entry->expiry.tv_nsec >= 1000000000) {
 			entry->expiry.tv_sec++;
 			entry->expiry.tv_nsec -= 1000000000;
 		}
@@ -371,7 +357,7 @@ static int timer_exit(void)
 	return setitimer(ITIMER_REAL, &it, NULL);
 }
 
-int pev_timer_add(int timeout, int period, void (*cb)(int, void *), void *arg)
+int pev_timer_add(int64_t timeout, int64_t period, void (*cb)(int, void *), void *arg)
 {
 	struct pev *entry;
 
@@ -396,7 +382,7 @@ int pev_timer_del(int id)
 	return pev_sock_del(id);
 }
 
-int pev_timer_set(int id, int timeout)
+int pev_timer_set(int id, int64_t timeout)
 {
 	struct pev *entry;
 
@@ -416,7 +402,7 @@ int pev_timer_set(int id, int timeout)
 	return -1;
 }
 
-int pev_timer_get(int id)
+int64_t pev_timer_get(int id)
 {
 	struct pev *entry;
 
@@ -479,13 +465,27 @@ static struct pev *pev_find(int type, int signo)
 	struct pev *entry;
 
 	for (entry = pl; entry; entry = entry->next) {
-		if (entry->type != type)
+		if (entry->type != type || !entry->active)
 			continue;
 
 		if (entry->signo != signo)
 			continue;
 
 		return entry;
+	}
+
+	errno = ENOENT;
+	return NULL;
+}
+
+/* An entry deleted in this turn of the loop is still in the list */
+static struct pev *pev_find_id(int id)
+{
+	struct pev *entry;
+
+	for (entry = pl; entry; entry = entry->next) {
+		if (entry->id == id && entry->active)
+			return entry;
 	}
 
 	errno = ENOENT;
