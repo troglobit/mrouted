@@ -15,7 +15,7 @@
 /*
  * Local function declarations
  */
-static void        fatal(const char *fmt, ...);
+static void        fatal(const char *fmt, ...) __attribute__ ((noreturn, format (printf, 1, 2)));
 static void        warn(const char *fmt, ...);
 static void        yyerror(char *s);
 static char       *next_word(void);
@@ -130,8 +130,7 @@ stmt	: error
 		    fatal("Duplicate tunnel to %s", inet_fmt($3, s1, sizeof(s1)));
 		    break;
 		default:
-		    /* Log file and line number at least */
-		    fatal("");
+		    fatal("Failed setting up tunnel");
 		    break;
 		}
 
@@ -303,10 +302,8 @@ ifmod	: mod
 	    struct listaddr *a;
 
 	    a = calloc(1, sizeof(struct listaddr));
-	    if (!a) {
+	    if (!a)
 		fatal("Failed allocating memory for 'struct listaddr'");
-		return 0;
-	    }
 
 	    a->al_addr  = $2;
 	    a->al_pv    = 2;	/* IGMPv2 only, no SSM */
@@ -320,10 +317,8 @@ ifmod	: mod
 	    struct listaddr *a;
 
 	    a = calloc(1, sizeof(struct listaddr));
-	    if (!a) {
+	    if (!a)
 		fatal("Failed allocating memory for 'struct listaddr'");
-		return 0;
-	    }
 
 	    a->al_addr  = $2;
 	    a->al_pv    = 2;	/* IGMPv2 only, no SSM */
@@ -353,10 +348,8 @@ ifmod	: mod
 	    struct phaddr *ph;
 
 	    ph = calloc(1, sizeof(struct phaddr));
-	    if (!ph) {
+	    if (!ph)
 		fatal("Failed allocating memory for 'struct phaddr'");
-		return 0;
-	    }
 
 	    if ($2.mask)
 		VAL_TO_MASK(ph->pa_subnetmask, $2.mask);
@@ -435,10 +428,8 @@ mod	: THRESHOLD NUMBER
 	    struct vif_acl *v_acl;
 
 	    v_acl = calloc(1, sizeof(struct vif_acl));
-	    if (!v_acl) {
+	    if (!v_acl)
 		fatal("Failed allocating memory for 'struct vif_acl'");
-		return 0;
-	    }
 
 	    VAL_TO_MASK(v_acl->acl_mask, $2.mask);
 	    v_acl->acl_addr = $2.addr & v_acl->acl_mask;
@@ -496,10 +487,8 @@ mod	: THRESHOLD NUMBER
 		struct vif_filter *v_filter;
 
 		v_filter = calloc(1, sizeof(struct vif_filter));
-		if (!v_filter) {
+		if (!v_filter)
 		    fatal("Failed allocating memory for 'struct vif_filter'");
-		    return 0;
-		}
 
 		v_filter->vf_flags  = 0;
 		v_filter->vf_type   = VFT_ACCEPT;
@@ -527,10 +516,8 @@ mod	: THRESHOLD NUMBER
 		struct vif_filter *v_filter;
 
 		v_filter = calloc(1, sizeof(struct vif_filter));
-		if (!v_filter) {
+		if (!v_filter)
 		    fatal("Failed allocating memory for 'struct vif_filter'");
-		    return 0;
-		}
 
 		v_filter->vf_flags  = 0;
 		v_filter->vf_type   = VFT_DENY;
@@ -554,10 +541,8 @@ mod	: THRESHOLD NUMBER
 	}
 	| BIDIR
 	{
-	    if (!v->uv_filter) {
+	    if (!v->uv_filter)
 		fatal("bidir goes after filters");
-		return 0;	/* Never reached */
-	    }
 	    v->uv_filter->vf_flags |= VFF_BIDIR;
 	}
 	;
@@ -599,10 +584,8 @@ addrname: ADDR
 	    hints.ai_socktype = SOCK_DGRAM;
 
 	    rc = getaddrinfo($1, NULL, &hints, &result);
-	    if (rc) {
+	    if (rc)
 		fatal("No such host %s", $1);
-		return 0;	/* Never reached */
-	    }
 
 	    if (result->ai_next) {
 		freeaddrinfo(result);
@@ -669,10 +652,8 @@ filtelem : ADDRMASK
 	    struct vf_element *vfe;
 
 	    vfe = calloc(1, sizeof(struct vf_element));
-	    if (!vfe) {
+	    if (!vfe)
 		fatal("Failed allocating memory for 'struct vf_element'");
-		return 0;
-	    }
 
 	    vfe->vfe_addr = $1.addr;
 	    VAL_TO_MASK(vfe->vfe_mask, $1.mask);
@@ -692,6 +673,7 @@ static void fatal(const char *fmt, ...)
     va_end(ap);
 
     logit(LOG_ERR, 0, "%s:%d: %s", config_file, lineno, buf);
+    exit(1);			/* logit() does not return on LOG_ERR */
 }
 
 static void warn(const char *fmt, ...)
