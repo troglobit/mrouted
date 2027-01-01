@@ -32,6 +32,8 @@ All notable changes to the project are documented in this file.
 - Fix timeouts above 35 minutes overflowing.  Prune retransmissions, which
   back off up to the prune lifetime, stopped for good or came too early, and
   so did group timeouts with a long `igmp-query-interval` and high robustness
+- Fix group never timing out after a group-specific query, from another
+  querier, with a max response time below one second
 - Sockets are now close-on-exec and non-blocking, as was always intended
 
 

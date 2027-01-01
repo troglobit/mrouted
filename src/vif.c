@@ -2460,6 +2460,10 @@ static int delete_group_timer(vifi_t vifi, struct listaddr *g)
     /* Record mtime for IPC "show igmp" */
     g->al_mtime = virtual_time;
 
+    /* pev refuses a zero timeout, from a max response time below 1 sec */
+    if (!g->al_timer)
+	g->al_timer = 1;
+
     logit(LOG_INFO, 0, "Setting timeout %d for group %s on %s (vif %d)",
 	  g->al_timer, inet_fmt(group, s1, sizeof(s1)), uv->uv_name, vifi);
 
