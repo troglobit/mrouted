@@ -28,6 +28,6 @@ it, so packet parsing bugs are usually remotely triggerable by design.  Use
 the `phyint` and `tunnel` settings to limit where mrouted listens, and filter
 protocol 2 at your borders.
 
-[ChangeLog]:  https://github.com/troglobit/mrouted/blob/master/ChangeLog.md
+[ChangeLog]:  https://github.com/troglobit/mrouted/blob/master/doc/ChangeLog.md
 [advisories]: https://github.com/troglobit/mrouted/security
 [manual]:     https://man.troglobit.com/man8/mrouted.8.html

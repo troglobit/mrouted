@@ -1,5 +1,5 @@
-doc_DATA         = README.md ChangeLog.md LICENSE mrouted.conf
-EXTRA_DIST       = README.md ChangeLog.md LICENSE mrouted.conf
+doc_DATA         = README.md doc/ChangeLog.md LICENSE mrouted.conf
+EXTRA_DIST       = README.md doc/ChangeLog.md LICENSE mrouted.conf
 DISTCLEANFILES   = *~ DEADJOE semantic.cache *.gdb *.elf core core.* *.d
 SUBDIRS          = src man
 
