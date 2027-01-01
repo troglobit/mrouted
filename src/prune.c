@@ -412,6 +412,7 @@ static void send_prune(struct gtable *gt)
     if ((uv->uv_flags & VIFF_REXMIT_PRUNES) && gt->gt_rexmit_timer == 0 &&
 	gt->gt_prsent_timer > gt->gt_prune_rexmit) {
 	struct gtable **arg;
+	int id;
 
 	arg = malloc(sizeof(struct gtable *));
 	if (!arg) {
@@ -420,8 +421,14 @@ static void send_prune(struct gtable *gt)
 	}
 
 	*arg = gt;
-	gt->gt_rexmit_timer = pev_timer_add(SEC(JITTERED_VALUE(gt->gt_prune_rexmit)),
-					    0, rexmit_prune, arg);
+	id = pev_timer_add(SEC(JITTERED_VALUE(gt->gt_prune_rexmit)), 0, rexmit_prune, arg);
+	if (id < 0) {
+	    logit(LOG_WARNING, errno, "Failed starting prune retransmit timer");
+	    free(arg);
+	    return;
+	}
+
+	gt->gt_rexmit_timer = id;
 	gt->gt_prune_rexmit *= 2;
     }
 }

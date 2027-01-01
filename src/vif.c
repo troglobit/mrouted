@@ -2385,6 +2385,25 @@ static void group_version_cb(int id, void *arg)
 }
 
 /*
+ * Start a one-shot timer for a group.  Returns the timer id, or zero,
+ * the id of no timer, when pev is out of memory.
+ */
+static int group_timer(int64_t timeout, void (*cb)(int, void *), cbk_t *cbk)
+{
+    int id;
+
+    id = pev_timer_add(timeout, 0, cb, cbk);
+    if (id < 0) {
+	logit(LOG_WARNING, errno, "Failed starting timer for group %s",
+	      inet_fmt(cbk->g->al_addr, s1, sizeof(s1)));
+	free(cbk);
+	return 0;
+    }
+
+    return id;
+}
+
+/*
  * Set a timer to switch version back on a vif.
  */
 static int group_version_timer(vifi_t vifi, struct listaddr *g)
@@ -2400,7 +2419,7 @@ static int group_version_timer(vifi_t vifi, struct listaddr *g)
     cbk->vifi = vifi;
     cbk->g = g;
 
-    return pev_timer_add(SEC(IGMP_GROUP_MEMBERSHIP_INTERVAL), 0, group_version_cb, cbk);
+    return group_timer(SEC(IGMP_GROUP_MEMBERSHIP_INTERVAL), group_version_cb, cbk);
 }
 
 /*
@@ -2467,7 +2486,7 @@ static int delete_group_timer(vifi_t vifi, struct listaddr *g)
     logit(LOG_INFO, 0, "Setting timeout %d for group %s on %s (vif %d)",
 	  g->al_timer, inet_fmt(group, s1, sizeof(s1)), uv->uv_name, vifi);
 
-    return pev_timer_add(SEC(g->al_timer), 0, delete_group_cb, cbk);
+    return group_timer(SEC(g->al_timer), delete_group_cb, cbk);
 }
 
 /*
@@ -2511,7 +2530,7 @@ static int send_query_timer(vifi_t vifi, struct listaddr *g, int delay, int num)
     cbk->delay = delay;
     cbk->num   = num;
 
-    return pev_timer_add(1, 0, send_query_cb, cbk);
+    return group_timer(1, send_query_cb, cbk);
 }
 
 /**
