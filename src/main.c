@@ -197,7 +197,7 @@ static int usage(int code)
 int main(int argc, char *argv[])
 {
     struct option long_options[] = {
-	{ "debug",         2, 0, 'd' },
+	{ "debug",         1, 0, 'd' },
 	{ "config",        1, 0, 'f' },
 	{ "help",          0, 0, 'h' },
 	{ "ident",         1, 0, 'i' },
