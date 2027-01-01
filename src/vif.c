@@ -152,14 +152,14 @@ void init_vifs(void)
      */
     if (query_timerid > 0)
 	pev_timer_del(query_timerid);
-    query_timerid = pev_timer_add(1, igmp_query_interval * 1000000, query_groups, NULL);
+    query_timerid = pev_timer_add(1, SEC(igmp_query_interval), query_groups, NULL);
 
     /*
      * Periodically probe all VIFs for DVMRP neighbors
      */
     if (dvmrp_timerid > 0)
 	pev_timer_del(dvmrp_timerid);
-    dvmrp_timerid = pev_timer_add(1, NEIGHBOR_PROBE_INTERVAL * 1000000, query_dvmrp, NULL);
+    dvmrp_timerid = pev_timer_add(1, SEC(NEIGHBOR_PROBE_INTERVAL), query_dvmrp, NULL);
 }
 
 /*
@@ -2379,7 +2379,7 @@ static void group_version_cb(int id, void *arg)
 	  cbk->g->al_pv - 1, cbk->g->al_pv, inet_fmt(cbk->g->al_addr, s1, sizeof(s1)), uv->uv_name);
 
     if (cbk->g->al_pv < 3)
-	pev_timer_set(id, (int64_t)IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000);
+	pev_timer_set(id, SEC(IGMP_GROUP_MEMBERSHIP_INTERVAL));
     else
 	free(cbk);
 }
@@ -2400,7 +2400,7 @@ static int group_version_timer(vifi_t vifi, struct listaddr *g)
     cbk->vifi = vifi;
     cbk->g = g;
 
-    return pev_timer_add((int64_t)IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000, 0, group_version_cb, cbk);
+    return pev_timer_add(SEC(IGMP_GROUP_MEMBERSHIP_INTERVAL), 0, group_version_cb, cbk);
 }
 
 /*
@@ -2467,7 +2467,7 @@ static int delete_group_timer(vifi_t vifi, struct listaddr *g)
     logit(LOG_INFO, 0, "Setting timeout %d for group %s on %s (vif %d)",
 	  g->al_timer, inet_fmt(group, s1, sizeof(s1)), uv->uv_name, vifi);
 
-    return pev_timer_add((int64_t)g->al_timer * 1000000, 0, delete_group_cb, cbk);
+    return pev_timer_add(SEC(g->al_timer), 0, delete_group_cb, cbk);
 }
 
 /*
@@ -2484,7 +2484,7 @@ static void send_query_cb(int id, void *arg)
 
     send_query(uv, cbk->g->al_addr, cbk->delay * IGMP_TIMER_SCALE, cbk->g->al_addr);
     if (--cbk->num) {
-	pev_timer_set(id, cbk->delay * 1000000);
+	pev_timer_set(id, SEC(cbk->delay));
 	return;
     }
 

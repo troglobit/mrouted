@@ -101,6 +101,9 @@ typedef void (*ihfunc_t) (int);
 #define EQUAL(s1, s2)	(strcmp((s1), (s2)) == 0)
 #define ARRAY_LEN(a)    (sizeof((a)) / sizeof((a)[0]))
 
+/* Seconds to microseconds, in 64 bits, for the pev timer API */
+#define SEC(s)		((int64_t)(s) * 1000000)
+
 #define TIMER_INTERVAL	ROUTE_MAX_REPORT_DELAY
 
 #define PROTOCOL_VERSION 3  /* increment when packet format/content changes */

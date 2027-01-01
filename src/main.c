@@ -388,8 +388,8 @@ int main(int argc, char *argv[])
     init_vifs();
     ipc_init(sock_file, ident);
 
-    pev_timer_add(0, 1000000, fasttimer, NULL);
-    pev_timer_add(0, TIMER_INTERVAL * 1000000, timer, NULL);
+    pev_timer_add(0, SEC(1), fasttimer, NULL);
+    pev_timer_add(0, SEC(TIMER_INTERVAL), timer, NULL);
 
     pev_sig_add(SIGHUP,  handle_signals, NULL);
     pev_sig_add(SIGINT,  handle_signals, NULL);
@@ -408,7 +408,7 @@ int main(int argc, char *argv[])
      * turning on DVMRP.
      */
     if (startupdelay > 0)
-	pev_timer_add((int64_t)startupdelay * 1000000, 0, final_init, NULL);
+	pev_timer_add(SEC(startupdelay), 0, final_init, NULL);
     else
 	final_init(0, NULL);
 
