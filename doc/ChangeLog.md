@@ -34,7 +34,15 @@ All notable changes to the project are documented in this file.
   so did group timeouts with a long `igmp-query-interval` and high robustness
 - Fix group never timing out after a group-specific query, from another
   querier, with a max response time below one second
+- Fix `igmp-query-response-interval`, the setting was misspelled in the
+  parser and gave a syntax error.  The old spelling still works
+- Fix `router-timeout` default, it did not follow `igmp-robustness` and
+  `igmp-query-interval` from the `.conf` file but stayed at 255 seconds.  With
+  a longer query interval `mrouted` kept taking over as querier
+- Fix crash on `mrouted --debug` without an argument
 - Sockets are now close-on-exec and non-blocking, as was always intended
+- Correct the man pages, `README` and sample `mrouted.conf`.  Among other
+  things, the default `rate-limit` on tunnels is unlimited, not 500 kbps
 
 
 [v4.7][] - 2026-09-13
