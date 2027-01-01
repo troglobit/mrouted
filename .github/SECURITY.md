@@ -22,6 +22,10 @@ Only the latest release is supported.  Fixes go on the master branch and into
 the next release; there are no separate maintenance branches, and no backports
 to older releases.  Distributors are welcome to cherry-pick.
 
+Release candidates and the master branch are development snapshots.  Problems
+found only there are fixed in the open, without an embargo, and any advisory
+is published as soon as the fix is on master.
+
 mrouted implements DVMRP, a protocol from 1988 which has no authentication of
 any kind.  Any host able to send IGMP to the router is able to speak DVMRP to
 it, so packet parsing bugs are usually remotely triggerable by design.  Use
