@@ -1,3 +1,34 @@
+mrouted (4.8) stable; urgency=high
+
+  * Fix mrouted hanging forever on a burst of IGMPv3 reports with many
+    sources, it did not even react to SIGTERM.  Introduced in 4.6.
+    Reported by Ionavel
+  * Fix mrouted exiting when a 65th DVMRP neighbor shows up.  Probes are
+    not authenticated, so one host with forged source addresses was
+    enough.  Reported by Ionavel
+  * DVMRP probes and route reports must now arrive on the interface their
+    source address belongs to, and a probe on a LAN must be sent to
+    224.0.0.4.  One interface can hold at most 32 of the 64 neighbors
+  * Fix timeouts above 35 minutes overflowing, which stopped prune
+    retransmissions and cut group timeouts short
+  * Fix group never timing out after a group-specific query, from another
+    querier, with a max response time below one second
+  * Fix 'igmp-query-response-interval', the setting was misspelled in the
+    parser and gave a syntax error
+  * Fix 'router-timeout' default, it did not follow 'igmp-robustness' and
+    'igmp-query-interval' from the .conf file
+  * Fix crash on 'mrouted --debug' without an argument
+  * Sockets are now close-on-exec and non-blocking
+  * 'mroutectl show interfaces' now shows the uptime of each interface
+  * Drop map-mbone, its man page and package.  Use mrinfo to query one
+    router at a time
+  * Drop the 'blaster' interface setting, it has not worked since 3.9.1
+  * Correct the man pages, README and sample mrouted.conf
+  * Packaging: ChangeLog.md moved to doc/ upstream, list autoconf and
+    automake as build dependencies
+
+ -- Joachim Wiberg <troglobit@gmail.com>  Fri, 01 Jan 2027 23:15:00 +0100
+
 mrouted (4.7) stable; urgency=high
 
   * Validate the length fields when parsing DVMRP INFO_REQUEST.  A request

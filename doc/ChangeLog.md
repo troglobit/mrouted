@@ -3,8 +3,8 @@ Change Log
 
 All notable changes to the project are documented in this file.
 
-[v4.8][UNRELEASED]
-------------------
+[v4.8][] - 2027-01-01
+---------------------
 
 ### Changes
 
@@ -783,7 +783,7 @@ v3.5 - 1995-05-08
 - Multicast traceroute could send a reply on a disabled interface.
 
 
-[UNRELEASED]: https://github.com/troglobit/mrouted/compare/4.7...HEAD
+[UNRELEASED]: https://github.com/troglobit/mrouted/compare/4.8...HEAD
 [v4.8]:       https://github.com/troglobit/mrouted/compare/4.7...4.8
 [v4.7]:       https://github.com/troglobit/mrouted/compare/4.6...4.7
 [v4.6]:       https://github.com/troglobit/mrouted/compare/4.5...4.6
