@@ -16,6 +16,7 @@ jobs:
     # Verify we can build on latest Ubuntu with both gcc and clang
     name: ${{ matrix.compiler }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       matrix:
         compiler: [gcc, clang]
@@ -66,10 +67,13 @@ jobs:
         run: |
           make check || (cat test/test-suite.log; false)
       - name: Upload Test Results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: mrouted-test-${{ matrix.compiler }}
           path: test/*
+          if-no-files-found: warn
+          retention-days: 14
   debian:
     # Verify that Debian packages can be built
     name: Debian Package
