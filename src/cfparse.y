@@ -255,7 +255,7 @@ stmt	: error
 	| QUERY_LAST_MEMBER_INTERVAL NUMBER
 	{
 	    if ($2 < 1 || $2 > 1024)
-		fatal("Invalid IGMP query interval [1,1024]: %d", $2);
+		fatal("Invalid IGMP last member interval [1,1024]: %d", $2);
 	    igmp_last_member_interval = $2;
 	}
 	| IGMP_ROBUSTNESS NUMBER
@@ -763,7 +763,8 @@ static struct keyword {
 	{ "prune_lifetime",	PRUNE_LIFETIME,	PRUNE_LIFETIME2 },
 	{ "prune-lifetime",	PRUNE_LIFETIME,	PRUNE_LIFETIME2 },
 	{ "igmp-query-interval", QUERY_INTERVAL, 0 },
-	{ "igmp-query-reponse-interval", QUERY_RESPONSE_INTERVAL, 0 },
+	{ "igmp-query-response-interval", QUERY_RESPONSE_INTERVAL, 0 },
+	{ "igmp-query-reponse-interval", QUERY_RESPONSE_INTERVAL, 0 }, /* compat, typo until v4.7 */
 	{ "igmp-query-last-member-interval", QUERY_LAST_MEMBER_INTERVAL, 0 },
 	{ "igmp-robustness",    IGMP_ROBUSTNESS, 0 },
 	{ "no",                 NO, 0 },

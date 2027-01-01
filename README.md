@@ -1,5 +1,5 @@
-Simple Multicast Routing for UNIX
-=================================
+Multicast Routing for UNIX
+==========================
 [![License Badge][]][License] [![GitHub Status][]][GitHub] [![Coverity Status][]][Coverity Scan]
 
 <img align="right" src="doc/dvmrp-simple.png" alt="Simple overview of what DVMRP is">
