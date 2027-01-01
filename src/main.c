@@ -164,14 +164,14 @@ static int compose_paths(void)
 
 static int usage(int code)
 {
-    printf("Usage: mrouted [-himnpsv] [-f FILE] [-i NAME] [-d SYS[,SYS...]] [-l LEVEL]\n"
-	   "                          [-p FILE] [-u FILE] [-w SEC]\n"
+    printf("Usage: mrouted [-hnsv] [-d SYS[,SYS...]] [-f FILE] [-i NAME] [-l LEVEL]\n"
+	   "                       [-p FILE] [-t ID] [-u FILE] [-w SEC]\n"
 	   "\n"
 	   "  -d, --debug=SYS[,SYS]    Debug subsystem(s), see below for valid system names\n"
 	   "  -f, --config=FILE        Configuration file to use, default /etc/mrouted.conf\n"
 	   "  -h, --help               Show this help text\n"
-	   "  -i, --ident=NAME         Identity for syslog, .cfg & .pid file, default: mrouted\n"
-	   "  -l, --loglevel=LEVEL     Set log level: none, err, notice (default), info, debug\n"
+	   "  -i, --ident=NAME         Identity for syslog, .conf & .pid file, default: mrouted\n"
+	   "  -l, --loglevel=LEVEL     Set log level: none, error, notice (default), info, debug\n"
 	   "  -n, --foreground         Run in foreground, do not detach from controlling terminal\n"
 	   "  -p, --pidfile=FILE       File to store process ID for signaling daemon\n"
 	   "  -s, --syslog             Log to syslog, default unless running in --foreground\n"

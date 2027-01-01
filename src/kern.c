@@ -187,7 +187,7 @@ void k_join(uint32_t grp, uint32_t ifa)
 	    case ENOBUFS:
 		logit(LOG_ERR, 0, "Maxed out groups per socket, please adjust "
 		      "/proc/sys/net/ipv4/igmp_max_memberships\n"
-		      "You need at least 3x the number of VIFs you want to run"
+		      "You need at least 3x the number of VIFs you want to run "
 		      "mrouted on; 3 x 32 = 96.  Default: 20");
 		break;
 #endif
