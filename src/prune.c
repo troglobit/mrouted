@@ -420,7 +420,7 @@ static void send_prune(struct gtable *gt)
 	}
 
 	*arg = gt;
-	gt->gt_rexmit_timer = pev_timer_add(JITTERED_VALUE(gt->gt_prune_rexmit) * 1000000,
+	gt->gt_rexmit_timer = pev_timer_add((int64_t)JITTERED_VALUE(gt->gt_prune_rexmit) * 1000000,
 					    0, rexmit_prune, arg);
 	gt->gt_prune_rexmit *= 2;
     }

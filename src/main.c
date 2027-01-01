@@ -408,7 +408,7 @@ int main(int argc, char *argv[])
      * turning on DVMRP.
      */
     if (startupdelay > 0)
-	pev_timer_add(startupdelay * 1000000, 0, final_init, NULL);
+	pev_timer_add((int64_t)startupdelay * 1000000, 0, final_init, NULL);
     else
 	final_init(0, NULL);
 

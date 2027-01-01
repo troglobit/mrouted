@@ -2379,7 +2379,7 @@ static void group_version_cb(int id, void *arg)
 	  cbk->g->al_pv - 1, cbk->g->al_pv, inet_fmt(cbk->g->al_addr, s1, sizeof(s1)), uv->uv_name);
 
     if (cbk->g->al_pv < 3)
-	pev_timer_set(id, IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000);
+	pev_timer_set(id, (int64_t)IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000);
     else
 	free(cbk);
 }
@@ -2400,7 +2400,7 @@ static int group_version_timer(vifi_t vifi, struct listaddr *g)
     cbk->vifi = vifi;
     cbk->g = g;
 
-    return pev_timer_add(IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000, 0, group_version_cb, cbk);
+    return pev_timer_add((int64_t)IGMP_GROUP_MEMBERSHIP_INTERVAL * 1000000, 0, group_version_cb, cbk);
 }
 
 /*
@@ -2463,7 +2463,7 @@ static int delete_group_timer(vifi_t vifi, struct listaddr *g)
     logit(LOG_INFO, 0, "Setting timeout %d for group %s on %s (vif %d)",
 	  g->al_timer, inet_fmt(group, s1, sizeof(s1)), uv->uv_name, vifi);
 
-    return pev_timer_add(g->al_timer * 1000000, 0, delete_group_cb, cbk);
+    return pev_timer_add((int64_t)g->al_timer * 1000000, 0, delete_group_cb, cbk);
 }
 
 /*
