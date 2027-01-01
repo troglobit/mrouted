@@ -109,7 +109,7 @@ void igmp_init(void)
     igmp_last_member_interval = IGMP_LAST_MEMBER_INTERVAL_DEFAULT;
     igmp_robustness           = IGMP_ROBUSTNESS_DEFAULT;
     router_alert              = 1;
-    router_timeout            = IGMP_OTHER_QUERIER_PRESENT_INTERVAL;
+    router_timeout            = 0;	/* Set in init_vifs(), unless in .conf */
 
 #ifdef REGISTER_HANDLER
     sock_id = pev_sock_add(igmp_socket, igmp_read, NULL);

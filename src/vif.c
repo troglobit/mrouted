@@ -91,6 +91,10 @@ void init_vifs(void)
     logit(LOG_INFO, 0, "Getting vifs from %s", config_file);
     config_vifs_from_file();
 
+    /* Follows the robustness and query intervals, unless set in .conf */
+    if (!router_timeout)
+	router_timeout = IGMP_OTHER_QUERIER_PRESENT_INTERVAL;
+
     logit(LOG_INFO, 0, "Correlating interfaces and configuration ...");
     config_vifs_correlate();
 
